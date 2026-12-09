@@ -8,7 +8,8 @@ class MainShell extends StatelessWidget {
 
   int _tabIndex(BuildContext context) {
     final loc = GoRouterState.of(context).matchedLocation;
-    if (loc.startsWith('/settings')) return 1;
+    if (loc.startsWith('/signatures')) return 1;
+    if (loc.startsWith('/settings'))   return 2;
     return 0;
   }
 
@@ -22,16 +23,21 @@ class MainShell extends StatelessWidget {
         onDestinationSelected: (i) {
           switch (i) {
             case 0:  context.go('/');
-            case 1:  context.go('/settings');
+            case 1:  context.go('/signatures');
+            case 2:  context.go('/settings');
           }
         },
         destinations: const [
           NavigationDestination(
-            icon: Icon(LucideIcons.fileSignature),
+            icon:  Icon(LucideIcons.fileSignature),
             label: 'Documents',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.settings),
+            icon:  Icon(LucideIcons.penLine),
+            label: 'Signatures',
+          ),
+          NavigationDestination(
+            icon:  Icon(LucideIcons.settings),
             label: 'Settings',
           ),
         ],
