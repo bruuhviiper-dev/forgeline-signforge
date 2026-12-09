@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/signed_document.dart';
 import '../../data/services/document_service.dart';
+import '../../data/services/pdf_signer.dart';
 import '../../data/services/signature_service.dart';
 import '../../data/services/signing_engine.dart';
 import 'widgets/signature_pad.dart';
@@ -68,8 +69,15 @@ class _SigningScreenState extends State<SigningScreen> {
       // Composite onto document
       String signedPath;
       if (widget.doc.type == 'pdf') {
-        // PDF compositing: Phase 4. For now, copy original as placeholder.
-        signedPath = widget.doc.originalPath;
+        signedPath = await PdfSigner().signPdf(
+          originalPath: widget.doc.originalPath,
+          signaturePng: _signaturePng!,
+          targetPage:   0,
+          normX:        _normX,
+          normY:        _normY,
+          normW:        _normW,
+          normH:        _normH,
+        );
       } else {
         signedPath = await engine.signImage(
           originalPath: widget.doc.originalPath,
@@ -163,18 +171,34 @@ class _DocumentPreview extends StatelessWidget {
         ),
       );
     }
-    // PDF preview — Phase 4 (printing package). Show placeholder.
-    final cs = Theme.of(context).colorScheme;
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(LucideIcons.fileText, size: 80, color: cs.primary),
-          const SizedBox(height: 16),
-          const Text('PDF preview — available in next update',
-              style: TextStyle(color: Colors.grey)),
-        ],
-      ),
+    // PDF: raster first page as preview image
+    return FutureBuilder<Uint8List?>(
+      future: PdfSigner.rasterFirstPage(doc.originalPath),
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final bytes = snap.data;
+        if (bytes == null) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(LucideIcons.fileText, size: 80,
+                    color: Theme.of(context).colorScheme.primary),
+                const SizedBox(height: 12),
+                const Text('Could not preview PDF',
+                    style: TextStyle(color: Colors.grey)),
+              ],
+            ),
+          );
+        }
+        return SizedBox.expand(
+          child: InteractiveViewer(
+            child: Image.memory(bytes, fit: BoxFit.contain),
+          ),
+        );
+      },
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../data/services/document_service.dart';
+import '../../data/services/export_service.dart';
 import '../signing/signing_screen.dart';
 
 class DocumentDetailScreen extends StatelessWidget {
@@ -29,8 +30,11 @@ class DocumentDetailScreen extends StatelessWidget {
           if (doc.isSigned)
             IconButton(
               icon:    const Icon(LucideIcons.share2),
-              tooltip: 'Share',
-              onPressed: () {},
+              tooltip: 'Share signed document',
+              onPressed: () => ExportService().shareFile(
+                doc.signedPath!,
+                subject: doc.name,
+              ),
             ),
         ],
       ),
@@ -70,10 +74,24 @@ class DocumentDetailScreen extends StatelessWidget {
               ),
               if (doc.isSigned) ...[
                 const SizedBox(height: 32),
+                FilledButton.icon(
+                  onPressed: () => ExportService().shareFile(
+                    doc.signedPath!,
+                    subject: doc.name,
+                  ),
+                  icon:  const Icon(LucideIcons.share2),
+                  label: const Text('Share Signed Document'),
+                ),
+                const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: () {},
-                  icon:  const Icon(LucideIcons.download),
-                  label: const Text('Export'),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => SigningScreen(doc: doc),
+                    ),
+                  ),
+                  icon:  const Icon(LucideIcons.penLine),
+                  label: const Text('Re-sign'),
                 ),
               ],
             ],
