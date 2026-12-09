@@ -1,0 +1,3 @@
+-keep class io.flutter.** { *; }
+-keep class com.google.android.play.** { *; }
+-dontwarn io.flutter.**

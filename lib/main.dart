@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'core/billing/purchase_service.dart';
+import 'core/common/app_state.dart';
+import 'core/theme/app_theme.dart';
+import 'navigation/app_router.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final appState = AppState();
+  final purchase = PurchaseService();
+  await appState.init();
+  await purchase.init();
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: appState),
+        ChangeNotifierProvider.value(value: purchase),
+      ],
+      child: const SignForgeApp(),
+    ),
+  );
+}
+
+class SignForgeApp extends StatelessWidget {
+  const SignForgeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final themeMode = context.watch<AppState>().themeMode;
+    return MaterialApp.router(
+      title:                   'SignForge',
+      debugShowCheckedModeBanner: false,
+      theme:                   AppTheme.light(),
+      darkTheme:               AppTheme.dark(),
+      themeMode:               themeMode,
+      routerConfig:            appRouter,
+    );
+  }
+}
