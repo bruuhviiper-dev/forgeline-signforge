@@ -29,17 +29,21 @@ class _SignatureCanvasState extends State<SignatureCanvas> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onPanStart:  (d) => widget.controller._startStroke(d.localPosition),
-      onPanUpdate: (d) => widget.controller._addPoint(d.localPosition),
-      onPanEnd:    (_) => widget.controller._endStroke(),
-      child: CustomPaint(
-        painter: _SignaturePainter(
-          strokes:    widget.controller._strokes,
-          strokeColor: widget.controller.strokeColor,
-          strokeWidth: widget.controller.strokeWidth,
+    return Semantics(
+      label:   'Signature drawing area',
+      hint:    'Draw your signature here',
+      child: GestureDetector(
+        onPanStart:  (d) => widget.controller._startStroke(d.localPosition),
+        onPanUpdate: (d) => widget.controller._addPoint(d.localPosition),
+        onPanEnd:    (_) => widget.controller._endStroke(),
+        child: CustomPaint(
+          painter: _SignaturePainter(
+            strokes:     widget.controller._strokes,
+            strokeColor: widget.controller.strokeColor,
+            strokeWidth: widget.controller.strokeWidth,
+          ),
+          child: const SizedBox.expand(),
         ),
-        child: const SizedBox.expand(),
       ),
     );
   }

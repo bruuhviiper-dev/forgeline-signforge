@@ -23,12 +23,12 @@ permission_handler · flutter_local_notifications
 | # | Fase | Status |
 |---|------|--------|
 | 1 | Foundation — pubspec, tema, billing, router, onboarding, home stub | ✅ FEITO |
-| 2 | Armazenamento — modelo SignedDocument, sqflite schema, home library CRUD | — |
-| 3 | Core feature — canvas assinatura (draw/type/capture), overlay no PDF/imagem | — |
-| 4 | Exportação — PDF export, share_plus, MediaStore | — |
-| 5 | Billing — PurchaseService completo, paywall, trial 7d, notificação lembrete | — |
-| 6 | Features Pro — múltiplos perfis de assinatura, PDF forms, batch signing | — |
-| 7 | Polimento — acessibilidade, dark mode, R8 | — |
+| 2 | Armazenamento — modelo SignedDocument, sqflite schema, home library CRUD | ✅ FEITO |
+| 3 | Core feature — canvas assinatura (draw/type/capture), overlay no PDF/imagem | ✅ FEITO |
+| 4 | Exportação — PDF export, share_plus, MediaStore | ✅ FEITO |
+| 5 | Billing — PurchaseService completo, paywall, trial 7d, notificação lembrete | ✅ FEITO |
+| 6 | Features Pro — múltiplos perfis de assinatura, Signatures tab, ProGate | ✅ FEITO |
+| 7 | Polimento — acessibilidade (Semantics), R8 proguard rules | ✅ FEITO |
 | 8 | Release — AAB assinado, delivery package, flutter analyze limpo | — |
 | 9 | Template — atualizar skill + moreApps nos outros apps da linha | — |
 

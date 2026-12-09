@@ -180,9 +180,12 @@ class _DocumentPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (doc.type == 'image') {
-      return SizedBox.expand(
-        child: InteractiveViewer(
-          child: Image.file(File(doc.originalPath), fit: BoxFit.contain),
+      return Semantics(
+        label: 'Document image preview',
+        child: SizedBox.expand(
+          child: InteractiveViewer(
+            child: Image.file(File(doc.originalPath), fit: BoxFit.contain),
+          ),
         ),
       );
     }
@@ -249,20 +252,23 @@ class _DraggableSignature extends StatelessWidget {
             top:    top,
             width:  sw,
             height: sh,
-            child: GestureDetector(
-              onPanUpdate: (d) {
-                final nx = ((left + d.delta.dx) / w).clamp(0.0, 1.0 - normW);
-                final ny = ((top  + d.delta.dy) / h).clamp(0.0, 1.0 - normH);
-                onMoved(nx, ny);
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.primary,
-                    width: 2,
+            child: Semantics(
+              label: 'Signature overlay — drag to position',
+              child: GestureDetector(
+                onPanUpdate: (d) {
+                  final nx = ((left + d.delta.dx) / w).clamp(0.0, 1.0 - normW);
+                  final ny = ((top  + d.delta.dy) / h).clamp(0.0, 1.0 - normH);
+                  onMoved(nx, ny);
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.primary,
+                      width: 2,
+                    ),
                   ),
+                  child: Image.memory(png, fit: BoxFit.contain),
                 ),
-                child: Image.memory(png, fit: BoxFit.contain),
               ),
             ),
           ),
