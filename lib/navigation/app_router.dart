@@ -5,6 +5,7 @@ import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/paywall/paywall_screen.dart';
+import '../screens/document_detail/document_detail_screen.dart';
 import '../shared/main_shell.dart';
 
 final appRouter = GoRouter(
@@ -29,6 +30,12 @@ final appRouter = GoRouter(
     GoRoute(
       path:    '/paywall',
       builder: (_, _) => const PaywallScreen(),
+    ),
+    GoRoute(
+      path:    '/document/:id',
+      builder: (_, state) => DocumentDetailScreen(
+        docId: state.pathParameters['id']!,
+      ),
     ),
   ],
 );

@@ -3,19 +3,26 @@ import 'package:provider/provider.dart';
 import 'core/billing/purchase_service.dart';
 import 'core/common/app_state.dart';
 import 'core/theme/app_theme.dart';
+import 'data/services/db_service.dart';
+import 'data/services/document_service.dart';
 import 'navigation/app_router.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final appState = AppState();
-  final purchase = PurchaseService();
+  final appState  = AppState();
+  final purchase  = PurchaseService();
+  final dbSvc     = DbService();
+  final docSvc    = DocumentService(dbSvc);
   await appState.init();
   await purchase.init();
+  await docSvc.init();
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: appState),
         ChangeNotifierProvider.value(value: purchase),
+        ChangeNotifierProvider.value(value: docSvc),
+        Provider.value(value: dbSvc),
       ],
       child: const SignForgeApp(),
     ),
