@@ -14,19 +14,18 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
-}
-subprojects {
-    project.evaluationDependsOn(":app")
-}
-// Force all plugin subprojects to compileSdk 36 (required by flutter_plugin_android_lifecycle)
-gradle.projectsEvaluated {
-    subprojects.forEach { sub ->
-        val android = sub.extensions.findByName("android")
+    // Register afterEvaluate HERE, before evaluationDependsOn triggers project evaluation
+    afterEvaluate {
+        val android = extensions.findByName("android")
         if (android is com.android.build.gradle.BaseExtension) {
             android.compileSdkVersion(36)
         }
     }
 }
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
 
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
