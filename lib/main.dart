@@ -5,6 +5,8 @@ import 'core/common/app_state.dart';
 import 'core/theme/app_theme.dart';
 import 'data/services/db_service.dart';
 import 'data/services/document_service.dart';
+import 'data/services/signature_service.dart';
+import 'data/services/signing_engine.dart';
 import 'navigation/app_router.dart';
 
 void main() async {
@@ -13,6 +15,7 @@ void main() async {
   final purchase  = PurchaseService();
   final dbSvc     = DbService();
   final docSvc    = DocumentService(dbSvc);
+  final sigSvc    = SignatureService(dbSvc);
   await appState.init();
   await purchase.init();
   await docSvc.init();
@@ -23,6 +26,8 @@ void main() async {
         ChangeNotifierProvider.value(value: purchase),
         ChangeNotifierProvider.value(value: docSvc),
         Provider.value(value: dbSvc),
+        Provider.value(value: sigSvc),
+        Provider.value(value: SigningEngine()),
       ],
       child: const SignForgeApp(),
     ),

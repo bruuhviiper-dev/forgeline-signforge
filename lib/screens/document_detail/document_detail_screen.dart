@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../../data/services/document_service.dart';
+import '../signing/signing_screen.dart';
 
 class DocumentDetailScreen extends StatelessWidget {
   const DocumentDetailScreen({super.key, required this.docId});
@@ -82,7 +83,12 @@ class DocumentDetailScreen extends StatelessWidget {
       floatingActionButton: doc.isSigned
           ? null
           : FloatingActionButton.extended(
-              onPressed: () {},
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => SigningScreen(doc: doc),
+                ),
+              ),
               icon:  const Icon(LucideIcons.penLine),
               label: const Text('Sign Document'),
             ),
