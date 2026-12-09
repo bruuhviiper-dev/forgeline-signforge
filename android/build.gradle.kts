@@ -19,10 +19,11 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 // Force all plugin subprojects to compileSdk 36 (required by flutter_plugin_android_lifecycle)
-subprojects {
-    plugins.withId("com.android.library") {
-        extensions.configure<com.android.build.gradle.LibraryExtension> {
-            compileSdk = 36
+gradle.projectsEvaluated {
+    subprojects.forEach { sub ->
+        val android = sub.extensions.findByName("android")
+        if (android is com.android.build.gradle.BaseExtension) {
+            android.compileSdkVersion(36)
         }
     }
 }
