@@ -35,3 +35,6 @@
 # R8 / Kotlin
 -dontwarn kotlin.**
 -keep class kotlin.** { *; }
+
+# Google GMS annotations (in_app_review Play Core KTX)
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
