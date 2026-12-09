@@ -5,6 +5,7 @@ import 'core/common/app_state.dart';
 import 'core/theme/app_theme.dart';
 import 'data/services/db_service.dart';
 import 'data/services/document_service.dart';
+import 'data/services/notification_service.dart';
 import 'data/services/signature_service.dart';
 import 'data/services/signing_engine.dart';
 import 'navigation/app_router.dart';
@@ -16,9 +17,14 @@ void main() async {
   final dbSvc     = DbService();
   final docSvc    = DocumentService(dbSvc);
   final sigSvc    = SignatureService(dbSvc);
+  final notifSvc  = NotificationService();
   await appState.init();
   await purchase.init();
   await docSvc.init();
+  await notifSvc.init();
+  if (appState.notifsEnabled) {
+    await notifSvc.scheduleDailyReminder(enabled: true);
+  }
   runApp(
     MultiProvider(
       providers: [

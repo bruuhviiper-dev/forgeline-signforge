@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/common/app_state.dart';
 import '../../core/billing/purchase_service.dart';
+import '../../data/services/notification_service.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -25,6 +26,22 @@ class SettingsScreen extends StatelessWidget {
               color:    Theme.of(context).colorScheme.primary,
               onTap:    () => context.push('/paywall'),
             ),
+          const _SectionHeader('Notifications'),
+          SwitchListTile(
+            secondary: const Icon(Icons.notifications_outlined),
+            title:     const Text('Daily reminders'),
+            subtitle:  const Text('Remind me to sign pending documents'),
+            value:     appState.notifsEnabled,
+            onChanged: (v) async {
+              final notifSvc = NotificationService();
+              await notifSvc.init();
+              final granted  = v ? await notifSvc.requestPermission() : true;
+              if (granted) {
+                await appState.setNotifsEnabled(v);
+                await notifSvc.scheduleDailyReminder(enabled: v);
+              }
+            },
+          ),
           const _SectionHeader('Appearance'),
           _ThemeTile(appState: appState),
           const _SectionHeader('More from Forgeline'),

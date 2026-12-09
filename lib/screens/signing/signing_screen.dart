@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import '../../core/billing/purchase_service.dart';
+import '../../core/common/app_state.dart';
 import '../../data/models/signed_document.dart';
 import '../../data/services/document_service.dart';
 import '../../data/services/pdf_signer.dart';
+import '../../data/services/rate_service.dart';
 import '../../data/services/signature_service.dart';
 import '../../data/services/signing_engine.dart';
 import 'widgets/signature_pad.dart';
@@ -53,6 +56,15 @@ class _SigningScreenState extends State<SigningScreen> {
 
   Future<void> _save() async {
     if (_signaturePng == null) return;
+
+    // Free tier check
+    final appState = context.read<AppState>();
+    final isPro    = context.read<PurchaseService>().isPro;
+    if (!isPro && appState.freeLimitReached) {
+      if (mounted) context.push('/paywall');
+      return;
+    }
+
     setState(() => _saving = true);
 
     try {
@@ -94,6 +106,9 @@ class _SigningScreenState extends State<SigningScreen> {
         signedPath,
         signatureId: profile.id,
       );
+
+      if (!isPro) await appState.recordSigning();
+      await RateService().registerPositiveAction();
 
       if (mounted) context.pop();
     } catch (e) {
