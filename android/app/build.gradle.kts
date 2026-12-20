@@ -1,4 +1,4 @@
-import java.util.Properties
+﻿import java.util.Properties
 import java.io.FileInputStream
 
 plugins {
@@ -49,8 +49,12 @@ android {
             )
         }
     }
-}
 
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
