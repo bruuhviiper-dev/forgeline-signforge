@@ -1,22 +1,22 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'entitlement.dart';
 
 class PurchaseService extends ChangeNotifier {
-  static const String productPro      = 'signforge_pro';
+  static const List<String> subscriptionIds = [
+    'signforge_weekly',
+    'signforge_monthly',
+    'signforge_annual',
+  ];
   static const String productLifetime = 'signforge_pro_lifetime';
 
-  Entitlement _entitlement = const Entitlement();
-  List<ProductDetails> _products = [];
-  bool _loading = false;
-  String? _error;
-
+  Entitlement _entitlement = const Entitlement.free();
   Entitlement get entitlement => _entitlement;
-  List<ProductDetails> get products => _products;
-  bool get loading => _loading;
-  String? get error => _error;
   bool get isPro => _entitlement.isPro;
+
+  List<ProductDetails> _products = [];
+  List<ProductDetails> get products => _products;
 
   StreamSubscription<List<PurchaseDetails>>? _sub;
 
@@ -24,59 +24,50 @@ class PurchaseService extends ChangeNotifier {
     _entitlement = await Entitlement.fromCache();
     notifyListeners();
 
-    final available = await InAppPurchase.instance.isAvailable();
-    if (!available) return;
-
-    _sub = InAppPurchase.instance.purchaseStream.listen(
-      _handlePurchases,
-      onError: (e) {
-        _error = e.toString();
-        notifyListeners();
-      },
-    );
+    _sub = InAppPurchase.instance.purchaseStream.listen(_onPurchaseUpdate);
     await _loadProducts();
+    await InAppPurchase.instance.restorePurchases();
   }
 
   Future<void> _loadProducts() async {
-    _loading = true;
-    notifyListeners();
-    try {
-      final resp = await InAppPurchase.instance
-          .queryProductDetails({productPro, productLifetime});
-      _products = resp.productDetails;
-    } catch (e) {
-      _error = e.toString();
-    } finally {
-      _loading = false;
-      notifyListeners();
+    final ids = {...subscriptionIds, productLifetime};
+    final res = await InAppPurchase.instance.queryProductDetails(ids);
+    _products = res.productDetails;
+    if (kDebugMode && res.notFoundIDs.isNotEmpty) {
+      print('[PurchaseService] not found: ${r'$'}{res.notFoundIDs}');
     }
+  }
+
+  void _onPurchaseUpdate(List<PurchaseDetails> purchases) {
+    for (final p in purchases) {
+      if (p.status == PurchaseStatus.purchased || p.status == PurchaseStatus.restored) {
+        _grantPro(p.productID);
+        if (p.pendingCompletePurchase) InAppPurchase.instance.completePurchase(p);
+      } else if (p.status == PurchaseStatus.error) {
+        if (kDebugMode) print('[PurchaseService] error: ${r'$'}{p.error}');
+      }
+    }
+  }
+
+  void _grantPro(String productId) {
+    final src = productId == productLifetime
+        ? EntitlementSource.lifetime
+        : EntitlementSource.subscription;
+    _entitlement = Entitlement.pro(source: src);
+    _entitlement.persist();
+    notifyListeners();
   }
 
   Future<void> purchase(ProductDetails product) async {
     final param = PurchaseParam(productDetails: product);
-    await InAppPurchase.instance.buyNonConsumable(purchaseParam: param);
+    if (product.id == productLifetime) {
+      await InAppPurchase.instance.buyNonConsumable(purchaseParam: param);
+    } else {
+      await InAppPurchase.instance.buyNonConsumable(purchaseParam: param);
+    }
   }
 
   Future<void> restore() => InAppPurchase.instance.restorePurchases();
-
-  void _handlePurchases(List<PurchaseDetails> purchases) async {
-    for (final p in purchases) {
-      if (p.status == PurchaseStatus.purchased ||
-          p.status == PurchaseStatus.restored) {
-        _entitlement = Entitlement(
-          isPro:   true,
-          source:  p.status == PurchaseStatus.restored
-              ? EntitlementSource.restored
-              : EntitlementSource.googlePlay,
-        );
-        await _entitlement.persist();
-      }
-      if (p.pendingCompletePurchase) {
-        await InAppPurchase.instance.completePurchase(p);
-      }
-    }
-    notifyListeners();
-  }
 
   @override
   void dispose() {
