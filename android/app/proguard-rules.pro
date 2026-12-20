@@ -1,4 +1,4 @@
--keep class io.flutter.** { *; }
+﻿-keep class io.flutter.** { *; }
 -dontwarn io.flutter.**
 
 # Google Play billing (in_app_purchase)
@@ -38,3 +38,9 @@
 
 # Google GMS annotations (in_app_review Play Core KTX)
 -dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
+
+# Reduce R8 memory: keep ads SDK classes to avoid deep analysis
+-keep class com.google.ads.** { *; }
+-keep class com.google.android.gms.ads.** { *; }
+-dontwarn com.google.android.gms.ads.**
+-dontwarn com.google.ads.**
