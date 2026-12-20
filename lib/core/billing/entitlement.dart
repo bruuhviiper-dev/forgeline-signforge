@@ -1,39 +1,47 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum EntitlementSource { googlePlay, restored, grace }
+enum EntitlementSource { subscription, lifetime }
 
+@immutable
 class Entitlement {
   final bool isPro;
   final EntitlementSource? source;
   final bool inGrace;
 
-  static const _graceDays = 7;
-  static const _keyPro    = 'entitlement_isPro';
-  static const _keySrc    = 'entitlement_source';
-  static const _keyTs     = 'entitlement_verifiedAt';
+  const Entitlement.free() : isPro = false, source = null, inGrace = false;
+  const Entitlement.pro({required EntitlementSource this.source, this.inGrace = false}) : isPro = true;
 
-  const Entitlement({this.isPro = false, this.source, this.inGrace = false});
+  static const _keyIsPro    = 'entitlement_is_pro';
+  static const _keySource   = 'entitlement_source';
+  static const _keyVerified = 'entitlement_last_verified';
+  static const _graceDays   = 7;
 
   static Future<Entitlement> fromCache() async {
     final prefs = await SharedPreferences.getInstance();
-    final isPro = prefs.getBool(_keyPro) ?? false;
-    if (!isPro) return const Entitlement();
-    final src = prefs.getString(_keySrc);
-    final ts  = prefs.getInt(_keyTs) ?? 0;
-    final age = DateTime.now().millisecondsSinceEpoch - ts;
-    final inGrace =
-        age > 0 && age < const Duration(days: _graceDays).inMilliseconds;
-    return Entitlement(
-      isPro:    true,
-      source:   src != null ? EntitlementSource.values.byName(src) : null,
-      inGrace:  inGrace,
-    );
+    final isPro = prefs.getBool(_keyIsPro) ?? false;
+    if (!isPro) return const Entitlement.free();
+
+    final lastVerified = prefs.getInt(_keyVerified) ?? 0;
+    final daysSince = DateTime.now().difference(
+      DateTime.fromMillisecondsSinceEpoch(lastVerified),
+    ).inDays;
+    if (daysSince > _graceDays) return const Entitlement.free();
+
+    final sourceStr = prefs.getString(_keySource);
+    final src = sourceStr == 'lifetime'
+        ? EntitlementSource.lifetime
+        : EntitlementSource.subscription;
+    return Entitlement.pro(source: src);
   }
 
   Future<void> persist() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_keyPro, isPro);
-    if (source != null) await prefs.setString(_keySrc, source!.name);
-    await prefs.setInt(_keyTs, DateTime.now().millisecondsSinceEpoch);
+    await prefs.setBool(_keyIsPro, isPro);
+    if (isPro) {
+      await prefs.setString(_keySource,
+          source == EntitlementSource.lifetime ? 'lifetime' : 'subscription');
+      await prefs.setInt(_keyVerified, DateTime.now().millisecondsSinceEpoch);
+    }
   }
 }

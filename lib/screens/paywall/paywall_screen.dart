@@ -73,9 +73,7 @@ class PaywallScreen extends StatelessWidget {
                 ),
               )),
               const Spacer(),
-              if (purchase.loading)
-                const Center(child: CircularProgressIndicator())
-              else if (purchase.products.isEmpty)
+              if (purchase.products.isEmpty)
                 Text(
                   'Connect to the internet to view pricing.\nAll free features work offline.',
                   textAlign: TextAlign.center,
