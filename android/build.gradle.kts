@@ -7,7 +7,7 @@ allprojects {
 
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory
-        .dir("../../build")
+        .dir("E:/forgeline-builds/signforge")
         .get()
 rootProject.layout.buildDirectory.value(newBuildDir)
 
