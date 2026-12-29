@@ -19,6 +19,9 @@ class PaywallScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final purchase = context.watch<PurchaseService>();
     final cs = Theme.of(context).colorScheme;
+    final annualProduct = purchase.products.where((p) => p.id.contains('annual')).isEmpty
+        ? null
+        : purchase.products.firstWhere((p) => p.id.contains('annual'));
 
     return Scaffold(
       appBar: AppBar(
@@ -79,7 +82,26 @@ class PaywallScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: cs.onSurface.withValues(alpha:0.55), fontSize: 14),
                 )
-              else
+              else ...[
+                if (annualProduct != null)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: cs.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: cs.primary.withValues(alpha: 0.4)),
+                    ),
+                    child: Text(
+                      '7-day free trial, then ${annualProduct.price}/year. Cancel anytime in Google Play before the trial ends.',
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: cs.onPrimaryContainer),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ...purchase.products.map((p) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: FilledButton(
@@ -87,6 +109,7 @@ class PaywallScreen extends StatelessWidget {
                     child: Text('${p.title} — ${p.price}'),
                   ),
                 )),
+              ],
               const SizedBox(height: 8),
               TextButton(
                 onPressed: () => purchase.restore(),
